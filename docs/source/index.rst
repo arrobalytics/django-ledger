@@ -17,6 +17,8 @@ Created and developed by `Miguel Sanda <https://www.miguelsanda.com>`_.
 
    ./../../README.md
    ./quickstart
+   ./notes_renderer
+   ./upgrade
    ./io
    ./models
 

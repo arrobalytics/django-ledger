@@ -25,8 +25,8 @@ from django.core.validators import (
 from django.db import models
 from django.db.models import QuerySet
 from django.utils.encoding import force_str
+from django.utils.safestring import mark_safe
 from django.utils.translation import gettext_lazy as _
-from markdown import markdown
 
 from django_ledger.io.roles import (
     ASSET_CA_CASH,
@@ -43,6 +43,7 @@ from django_ledger.io.io_core import (
     validate_io_timestamp,
 )
 from django_ledger.models.utils import lazy_loader
+from django_ledger.notes import get_note_renderer
 
 
 class SlugNameMixIn(models.Model):
@@ -1193,14 +1194,18 @@ class PaymentTermsMixIn(models.Model):
         self.set_due_date()
 
 
-class MarkdownNotesMixIn(models.Model):
+class NotesMixIn(models.Model):
     """
-    Implements functionality used to add a Mark-Down notes to a base Django Model.
+    Adds a free-text notes field to a Django Ledger model.
+
+    Notes are stored in markdown_notes as plain text. notes_display() turns that text into HTML through the
+    configured DJANGO_LEDGER_NOTE_RENDERER callable. The default renderer escapes the text and keeps line breaks;
+    notes are never treated as HTML or Markdown unless a site installs its own renderer.
 
     Attributes
     ----------
     markdown_notes: str
-        A string of text representing the mark-down document.
+        The stored note text. The field name is kept for compatibility.
     """
 
     markdown_notes = models.TextField(
@@ -1210,21 +1215,30 @@ class MarkdownNotesMixIn(models.Model):
     class Meta:
         abstract = True
 
-    def notes_html(self):
+    def notes_display(self) -> str:
         """
-        Compiles the markdown_notes field into html.
+        Returns the notes as HTML-safe text for a page.
 
-        Returns
-        -------
-        str
-            Compiled HTML document as a string.
+        Missing, empty or whitespace-only notes return an empty string, and the renderer is not called. Otherwise
+        the configured renderer receives the raw text, and the result is marked safe because the renderer is
+        responsible for escaping or sanitizing.
         """
-        if not self.markdown_notes:
+        if not self.markdown_notes or not force_str(self.markdown_notes).strip():
             return ''
-        return markdown(force_str(self.markdown_notes))
+        return mark_safe(get_note_renderer()(force_str(self.markdown_notes)))
+
+    def notes_html(self) -> str:
+        """
+        A silent alias of notes_display(), kept so older templates and code keep working.
+        """
+        return self.notes_display()
 
     def clean(self):
         super().clean()
+
+
+# Downstream projects and the six document models still import this name.
+MarkdownNotesMixIn = NotesMixIn
 
 
 class FinancialAccountInfoMixin(models.Model):
