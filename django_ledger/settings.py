@@ -132,3 +132,8 @@ DJANGO_LEDGER_DB_ROUTING_ALIAS = getattr(settings, 'DJANGO_LEDGER_DB_ROUTING_ALI
 DJANGO_LEDGER_ACTION_VIEW_ALLOW_GET = getattr(
     settings, 'DJANGO_LEDGER_ACTION_VIEW_ALLOW_GET', False
 )
+
+# Notes are escaped plain text unless a site sets its own renderer.
+# None or an empty string selects django_ledger.notes.render_note_plain_text.
+DJANGO_LEDGER_NOTE_RENDERER = getattr(settings, 'DJANGO_LEDGER_NOTE_RENDERER', None)
+DEFAULT_NOTE_RENDERER = 'django_ledger.notes.render_note_plain_text'

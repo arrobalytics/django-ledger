@@ -57,7 +57,7 @@
                     </div>
                 </div>
                 <div class="column is-12">
-                    {% include 'django_ledger/includes/card_markdown.html' with style='card_1'  title='Notes' notes_html=object.notes_html %}
+                    {% include 'django_ledger/includes/card_notes.html' with style='card_1' title='Notes' notes=object.notes_display %}
                 </div>
 
                 {% if estimate_model.is_approved %}

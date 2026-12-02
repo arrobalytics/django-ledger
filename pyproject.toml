@@ -1,6 +1,6 @@
 [project]
 name = "django-ledger"
-version = "0.9.3"
+version = "0.9.3.1"
 readme = "README.md"
 requires-python = ">=3.11"
 description = "Double entry accounting system built on the Django Web Framework."
@@ -16,7 +16,6 @@ dependencies = [
     "django>=4.2",
     "django-treebeard>=7.0.0",
     "fpdf2>=2.8.4",
-    "markdown>=3.9",
     "ofxtools>=0.9.5",
     "pillow>=11.3.0",
 ]

@@ -108,6 +108,22 @@ access to deprecated features and legacy behaviors.
 - **Default**: `False` (deprecated features are disabled by default).
 - To temporarily continue using deprecated features during your migration, set `DJANGO_LEDGER_USE_DEPRECATED_BEHAVIOR = True` in your Django settings.
 
+### 7. Notes Are Plain Text (v0.9.3.1+)
+
+Notes on bills, invoices, estimates, purchase orders, closing entries and receipts are shown as **escaped plain text**.
+Line breaks are kept, and any HTML or Markdown is shown exactly as typed. Django Ledger no longer depends on `markdown`.
+
+To render notes as Markdown on your own site, write a small renderer in your project and point Django Ledger to it:
+
+```python
+# settings.py
+DJANGO_LEDGER_NOTE_RENDERER = 'myproject.markdown_notes.render_note'
+```
+
+See [Notes Rendering](https://django-ledger.readthedocs.io/en/latest/notes_renderer.html) for two ready-to-use examples,
+and [Upgrade Notes](https://django-ledger.readthedocs.io/en/latest/upgrade.html) if you are upgrading from v0.9.3 or
+earlier.
+
 ---
 
 ## 🛠️ Setting Up Django Ledger for Development (Using `uv`)

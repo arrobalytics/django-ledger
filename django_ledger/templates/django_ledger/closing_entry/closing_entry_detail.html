@@ -18,7 +18,7 @@
         </div>
         <div class="columns">
             <div class=" column is-12">
-                {% include 'django_ledger/includes/card_markdown.html' with style='card_1'  title='Closing Entry Notes' notes_html=closing_entry_model.notes_html %}
+                {% include 'django_ledger/includes/card_notes.html' with style='card_1' title='Closing Entry Notes' notes=closing_entry_model.notes_display %}
             </div>
         </div>
         <div class="columns">

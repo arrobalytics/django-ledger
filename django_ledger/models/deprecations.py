@@ -3,6 +3,16 @@ from functools import wraps
 
 from django_ledger.settings import DJANGO_LEDGER_USE_DEPRECATED_BEHAVIOR
 
+
+class DjangoLedgerDeprecationWarning(DeprecationWarning):
+    """
+    A Django Ledger-specific deprecation warning.
+
+    It is used for the HTML-in-notes notice from the default notes renderer, and later for deprecated aliases that
+    will be removed in 1.1. Host projects can filter this category without hiding Python's own DeprecationWarning.
+    """
+
+
 if DJANGO_LEDGER_USE_DEPRECATED_BEHAVIOR:
     warnings.warn(
         message=(
