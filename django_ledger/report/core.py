@@ -3,7 +3,7 @@ from typing import Optional, Dict
 from django.contrib.staticfiles import finders
 from django.core.exceptions import ValidationError
 
-from django_ledger.io.io_context import IODigestContextManager
+from django_ledger.io.io_context import IODigestContextManager as IODigestContextManager
 from django_ledger.models.ledger import LedgerModel
 from django_ledger.models.unit import EntityUnitModel
 from django_ledger.templatetags.django_ledger import currency_symbol, currency_format
@@ -116,7 +116,7 @@ class BaseReportSupport(FPDF):
         self.set_default_font()
 
     def print_headers(self):
-        for k, header in self.TABLE_HEADERS.items():
+        for _, header in self.TABLE_HEADERS.items():
             self.set_font(
                 family=self.FONT_FAMILY,
                 style=header.get('style', ''),

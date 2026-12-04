@@ -40,8 +40,12 @@ DJANGO_LEDGER_INVENTORY_NUMBER_PREFIX = getattr(settings, 'DJANGO_LEDGER_INVENTO
 DJANGO_LEDGER_PRODUCT_NUMBER_PREFIX = getattr(settings, 'DJANGO_LEDGER_PRODUCT_NUMBER_PREFIX', 'IPR')
 DJANGO_LEDGER_DOCUMENT_NUMBER_PADDING = getattr(settings, 'DJANGO_LEDGER_DOCUMENT_NUMBER_PADDING', 10)
 DJANGO_LEDGER_JE_NUMBER_NO_UNIT_PREFIX = getattr(settings, 'DJANGO_LEDGER_JE_NUMBER_NO_UNIT_PREFIX', '000')
-DJANGO_LEDGER_RECEIPT_NUMBER_PREFIX = getattr(settings, 'DJANGO_LEDGER_RECEIPT_NUMBER_PREFIX', 'R')
-DJANGO_LEDGER_ACCOUNT_CODE_USE_PREFIX = getattr(settings, 'DJANGO_LEDGER_ACCOUNT_CODE_USE_PREFIX', True)
+DJANGO_LEDGER_RECEIPT_NUMBER_PREFIX = getattr(settings,
+                                              'DJANGO_LEDGER_RECEIPT_NUMBER_PREFIX',
+                                              'R')
+DJANGO_LEDGER_ACCOUNT_CODE_USE_PREFIX = getattr(settings,
+                                                'DJANGO_LEDGER_ACCOUNT_CODE_USE_PREFIX',
+                                                True)
 
 DJANGO_LEDGER_BILL_MODEL_ABSTRACT_CLASS = getattr(settings,
                                                   'DJANGO_LEDGER_BILL_MODEL_ABSTRACT_CLASS',

@@ -671,6 +671,18 @@ class IODatabaseMixIn:
             return self.JOURNAL_ENTRY_MODEL_CLASS
         return lazy_loader.get_journal_entry_model()
 
+    @staticmethod
+    def get_accounts_filter(accounts: str | list[str] | set[str]) -> str | list[str] | set[str]:
+        """
+        Returns the accounts filter in the list form TransactionModelQuerySet.for_accounts expects.
+
+        A single account code, given as any str, is wrapped in a one-item list. Lists, tuples, sets and any other value
+        are returned unchanged.
+        """
+        if not isinstance(accounts, str):
+            return accounts
+        return [accounts]
+
     def database_digest(
         self,
         entity_slug: Optional[str] = None,
@@ -895,9 +907,7 @@ class IODatabaseMixIn:
             txs_queryset = txs_queryset.posted()
 
         if accounts:
-            if isinstance(accounts, str):
-                accounts = [accounts]
-            txs_queryset = txs_queryset.for_accounts(account_list=accounts)
+            txs_queryset = txs_queryset.for_accounts(account_list=self.get_accounts_filter(accounts=accounts))
 
         if activity:
             if isinstance(activity, str):
@@ -1445,7 +1455,6 @@ class IODatabaseMixIn:
         """
         TransactionModel = self.get_transaction_model()
         JournalEntryModel = self.get_journal_entry_model()
-        StagedTransactionModel = self.get_staged_transaction_model()
 
         with transaction.atomic():
             # Validates that credits/debits balance.

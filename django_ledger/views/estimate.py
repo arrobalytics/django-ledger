@@ -11,6 +11,7 @@ Customer Estimate views grouped by CRUD + Actions.
   * RETRIEVE — EstimateModelListView, EstimateModelDetailView
   * UPDATE   — EstimateModelUpdateView
   * ACTIONS  — BaseEstimateActionView and mark-as-* helpers
+  * MIXINS   — EstimatePageTitleMixIn sets page_title on the detail and update pages
 """
 
 from typing import Optional
@@ -45,6 +46,22 @@ class EstimateModelModelBaseView(DjangoLedgerSecurityMixIn):
             qs: EstimateModelQuerySet = entity_model.estimatemodel_set.select_related('customer', 'entity')
             self.queryset = qs
         return super().get_queryset()
+
+
+class EstimatePageTitleMixIn:
+    """
+    Puts the view's PAGE_TITLE in the template context as page_title.
+
+    Used by the estimate pages that build their own context instead of using extra_context.
+    """
+
+    def get_context_data(self, **kwargs) -> dict:
+        """
+        Returns the parent context with page_title set to the view's PAGE_TITLE.
+        """
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = self.PAGE_TITLE
+        return context
 
 
 # -----------------
@@ -94,7 +111,7 @@ class EstimateModelCreateView(EstimateModelModelBaseView, CreateView):
 # -----------------
 # RETRIEVE (Detail)
 # -----------------
-class EstimateModelDetailView(EstimateModelModelBaseView, DetailView):
+class EstimateModelDetailView(EstimatePageTitleMixIn, EstimateModelModelBaseView, DetailView):
     pk_url_kwarg = 'ce_pk'
     template_name = 'django_ledger/estimate/estimate_detail.html'
     PAGE_TITLE = _('Customer Estimate Detail')
@@ -105,7 +122,6 @@ class EstimateModelDetailView(EstimateModelModelBaseView, DetailView):
     def get_context_data(self, **kwargs):
         context = super(EstimateModelDetailView, self).get_context_data(**kwargs)
         ce_model: EstimateModel = self.object
-        context['page_title'] = self.PAGE_TITLE
         context['header_title'] = self.PAGE_TITLE
         context['header_subtitle'] = ce_model.estimate_number
         context['header_subtitle_icon'] = 'eos-icons:job'
@@ -148,7 +164,7 @@ class EstimateModelDetailView(EstimateModelModelBaseView, DetailView):
 # -----------------
 # UPDATE
 # -----------------
-class EstimateModelUpdateView(EstimateModelModelBaseView, UpdateView):
+class EstimateModelUpdateView(EstimatePageTitleMixIn, EstimateModelModelBaseView, UpdateView):
     template_name = 'django_ledger/estimate/estimate_update.html'
     pk_url_kwarg = 'ce_pk'
     context_object_name = 'estimate'
@@ -172,7 +188,6 @@ class EstimateModelUpdateView(EstimateModelModelBaseView, UpdateView):
     def get_context_data(self, itemtxs_formset=None, **kwargs):
         context = super(EstimateModelUpdateView, self).get_context_data(**kwargs)
         ce_model: EstimateModel = self.object
-        context['page_title'] = self.PAGE_TITLE
         context['header_title'] = self.PAGE_TITLE
         context['header_subtitle'] = ce_model.title
         context['header_subtitle_icon'] = 'eos-icons:job'
@@ -233,7 +248,7 @@ class EstimateModelUpdateView(EstimateModelModelBaseView, UpdateView):
                 if itemtxs_formset.is_valid():
                     itemtxs_list = itemtxs_formset.save(commit=False)
                     entity_qs = EntityModel.objects.for_user(user_model=self.request.user)
-                    entity_model: EntityModel = get_object_or_404(entity_qs, slug__exact=entity_slug)
+                    get_object_or_404(entity_qs, slug__exact=entity_slug)
 
                     for itemtxs in itemtxs_list:
                         itemtxs.ce_model_id = ce_model.uuid
@@ -256,7 +271,7 @@ class EstimateModelUpdateView(EstimateModelModelBaseView, UpdateView):
 
                     messages.add_message(
                         request,
-                        message=f'Customer estimate items saved.',
+                        message='Customer estimate items saved.',
                         level=messages.SUCCESS,
                         extra_tags='is-success',
                     )
