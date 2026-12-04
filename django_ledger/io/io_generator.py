@@ -92,6 +92,8 @@ class EntityDataGenerator(LoggingMixIn):
 
     """
 
+    REVIEW_DRAW_THRESHOLD: float = 0.25
+
     def __init__(
         self,
         user_model,
@@ -191,7 +193,7 @@ class EntityDataGenerator(LoggingMixIn):
 
         self.fund_entity()
 
-        for i in range(self.tx_quantity):
+        for _ in range(self.tx_quantity):
             start_dttm = self.start_date + timedelta(days=randint(0, self.DAYS_FORWARD))
             self.create_estimate(date_draft=start_dttm)
             self.create_po(date_draft=start_dttm)
@@ -228,7 +230,7 @@ class EntityDataGenerator(LoggingMixIn):
         self.default_coa = coa_model
 
     def create_entity_units(self, nb_units: int = None):
-        self.logger.info(f'Creating entity units...')
+        self.logger.info('Creating entity units...')
         nb_units = self.NB_UNITS if not nb_units else nb_units
 
         if nb_units:
@@ -278,7 +280,7 @@ class EntityDataGenerator(LoggingMixIn):
         self.vendor_models = VendorModel.objects.bulk_create(vendor_models, ignore_conflicts=True)
 
     def create_customers(self):
-        self.logger.info(f'Creating entity customers...')
+        self.logger.info('Creating entity customers...')
         customer_count = randint(10, 20)
         customer_models = [
             self.entity_model.create_customer(
@@ -295,7 +297,7 @@ class EntityDataGenerator(LoggingMixIn):
                     'website': self.fk.url(),
                     'active': True,
                     'hidden': False,
-                    'description': f'A cool customer description. We love customers!',
+                    'description': 'A cool customer description. We love customers!',
                 }
             )
             for _ in range(customer_count)
@@ -307,7 +309,7 @@ class EntityDataGenerator(LoggingMixIn):
         self.customer_models = CustomerModel.objects.bulk_create(customer_models, ignore_conflicts=True)
 
     def create_bank_accounts(self):
-        self.logger.info(f'Creating entity accounts...')
+        self.logger.info('Creating entity accounts...')
         bank_account_models = [
             # creates a bank cash checking account...
             self.entity_model.create_bank_account(
@@ -342,7 +344,7 @@ class EntityDataGenerator(LoggingMixIn):
         self.bank_account_models = BankAccountModel.objects.bulk_create(bank_account_models, ignore_conflicts=True)
 
     def create_uom_models(self):
-        self.logger.info(f'Creating entity Unit of Measures...')
+        self.logger.info('Creating entity Unit of Measures...')
 
         UOMs = {
             'unit': 'Unit',
@@ -363,10 +365,10 @@ class EntityDataGenerator(LoggingMixIn):
         self.uom_models = UnitOfMeasureModel.objects.bulk_create(uom_models)
 
     def create_products(self):
-        self.logger.info(f'Creating entity product items...')
+        self.logger.info('Creating entity product items...')
         product_count = randint(self.PRODUCTS_MIN, self.PRODUCTS_MAX)
         product_models = list()
-        for i in range(product_count):
+        for _ in range(product_count):
             # is Product....
             product_models.append(
                 ItemModel(
@@ -393,10 +395,10 @@ class EntityDataGenerator(LoggingMixIn):
         self.update_products()
 
     def create_services(self):
-        self.logger.info(f'Creating entity service items...')
+        self.logger.info('Creating entity service items...')
         product_count = randint(self.PRODUCTS_MIN, self.PRODUCTS_MAX)
         service_item_models = list()
-        for i in range(product_count):
+        for _ in range(product_count):
             service_item_models.append(
                 ItemModel(
                     name=f'Service #{randint(1000, 9999)}',
@@ -421,7 +423,7 @@ class EntityDataGenerator(LoggingMixIn):
         self.update_services()
 
     def create_expenses(self):
-        self.logger.info(f'Creating entity expense items...')
+        self.logger.info('Creating entity expense items...')
         expense_count = randint(self.PRODUCTS_MIN, self.PRODUCTS_MAX)
         expense_models = [
             ItemModel(
@@ -447,7 +449,7 @@ class EntityDataGenerator(LoggingMixIn):
         self.update_expenses()
 
     def create_inventories(self):
-        self.logger.info(f'Creating entity inventory items...')
+        self.logger.info('Creating entity inventory items...')
         inv_count = randint(self.PRODUCTS_MIN, self.PRODUCTS_MAX)
         inventory_models = [
             ItemModel(
@@ -474,19 +476,19 @@ class EntityDataGenerator(LoggingMixIn):
         self.inventory_models = ItemModel.objects.bulk_create(inventory_models)
 
     def update_products(self):
-        self.logger.info(f'Updating product catalog...')
+        self.logger.info('Updating product catalog...')
         self.product_models = self.entity_model.get_items_products()
 
     def update_services(self):
-        self.logger.info(f'Updating service catalog...')
+        self.logger.info('Updating service catalog...')
         self.service_models = self.entity_model.get_items_services()
 
     def update_inventory(self):
-        self.logger.info(f'Updating inventory...')
+        self.logger.info('Updating inventory...')
         self.inventory_models = self.entity_model.get_items_inventory()
 
     def update_expenses(self):
-        self.logger.info(f'Updating expenses...')
+        self.logger.info('Updating expenses...')
         self.expense_models = self.entity_model.get_items_expenses()
 
     def create_estimate(self, date_draft: date):
@@ -536,6 +538,17 @@ class EntityDataGenerator(LoggingMixIn):
                 date_canceled = self.get_next_timestamp(date_in_review)
                 estimate_model.mark_as_canceled(commit=True, date_canceled=date_canceled)
 
+    def should_mark_as_review(self, document_amount: Decimal | None) -> bool:
+        """
+        Decides whether a generated bill or purchase order moves from draft to review.
+
+        The random draw is always taken first, so a zero-amount document uses up the same draw and a seeded run keeps
+        its sequence of random numbers. The document moves to review only when the draw is above
+        REVIEW_DRAW_THRESHOLD and the document has a non-zero amount.
+        """
+        draw_passes = random() > self.REVIEW_DRAW_THRESHOLD
+        return draw_passes and bool(document_amount)
+
     def create_bill(self, date_draft: date):
         bill_model = self.entity_model.create_bill(
             vendor_model=choice(self.vendor_models),
@@ -569,7 +582,7 @@ class EntityDataGenerator(LoggingMixIn):
         bill_model.full_clean()
         bill_model.save()
 
-        if random() > 0.25 and bill_model.amount_due:
+        if self.should_mark_as_review(document_amount=bill_model.amount_due):
             date_in_review = self.get_next_timestamp(date_draft)
             bill_model.mark_as_review(commit=True, date_in_review=date_in_review)
 
@@ -621,7 +634,7 @@ class EntityDataGenerator(LoggingMixIn):
         po_model.save()
 
         # mark as approved...
-        if random() > 0.25 and po_model.po_amount:
+        if self.should_mark_as_review(document_amount=po_model.po_amount):
             date_review = self.get_next_timestamp(date_draft)
             po_model.mark_as_review(commit=True, date_in_review=date_review)
             if random() > 0.5:
@@ -724,7 +737,7 @@ class EntityDataGenerator(LoggingMixIn):
 
         invoice_items = list()
 
-        for i in range(randint(1, 10)):
+        for _ in range(randint(1, 10)):
             item_model: ItemModel = choice(self.product_models)
             quantity = Decimal.from_float(round(random() * randint(1, 2), 2))
             entity_unit = choice(self.entity_unit_models) if random() > 0.75 else None
@@ -764,7 +777,7 @@ class EntityDataGenerator(LoggingMixIn):
 
             try:
                 invoice_model.mark_as_review(commit=True, date_in_review=date_review)
-            except InvoiceModelValidationError as e:
+            except InvoiceModelValidationError:
                 # invoice cannot be marked as in review...
                 return
 
@@ -798,7 +811,7 @@ class EntityDataGenerator(LoggingMixIn):
 
     def fund_entity(self):
 
-        self.logger.info(f'Funding entity...')
+        self.logger.info('Funding entity...')
         capital_acc = choice(self.accounts_by_role[EQUITY_CAPITAL])
         cash_acc = choice(self.bank_account_models).account_model
 
@@ -819,7 +832,7 @@ class EntityDataGenerator(LoggingMixIn):
         )
 
     def recount_inventory(self):
-        self.logger.info(f'Recounting inventory...')
+        self.logger.info('Recounting inventory...')
         self.entity_model.update_inventory(
             # user_model=self.user_model,
             commit=True

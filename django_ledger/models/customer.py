@@ -187,7 +187,7 @@ class CustomerModelAbstract(ContactInfoMixIn, TaxCollectionMixIn, CreateUpdateMi
     uuid : UUID
         This is a unique primary key generated for the table. The default value of this field is uuid4().
 
-    entity_model: EntityModel
+    entity_model: django_ledger.models.entity.EntityModel
         The EntityModel associated with this Customer.
 
     customer_name: str
