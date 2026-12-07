@@ -13,16 +13,13 @@ extends ``DjangoLedgerBaseTest`` with:
 from __future__ import annotations
 
 from random import choice
-from typing import Any, Dict, Optional
+from typing import Any
 from urllib.parse import urlencode
 
-from django.contrib.auth import get_user_model
 from django.urls import reverse
 
-from django_ledger.models.entity import EntityModel
+from django_ledger.models.entity import EntityModel, UserModel
 from django_ledger.tests.test_base import DjangoLedgerBaseTest
-
-UserModel = get_user_model()
 
 
 class DjangoLedgerViewTestCase(DjangoLedgerBaseTest):
@@ -43,7 +40,7 @@ class DjangoLedgerViewTestCase(DjangoLedgerBaseTest):
     OTHER_EMAIL = 'other-view-user@djangoledger.com'
 
     other_user = None
-    other_entity: Optional[EntityModel] = None
+    other_entity: EntityModel | None = None
 
     @classmethod
     def setUpTestData(cls):
@@ -82,7 +79,7 @@ class DjangoLedgerViewTestCase(DjangoLedgerBaseTest):
         qs = EntityModel.objects.for_user(user_model=self.user_model)
         return choice(qs)
 
-    def entity_kwargs(self, **extra) -> Dict[str, Any]:
+    def entity_kwargs(self, **extra) -> dict[str, Any]:
         kwargs = {'entity_slug': self.get_entity().slug}
         kwargs.update(extra)
         return kwargs
@@ -90,7 +87,7 @@ class DjangoLedgerViewTestCase(DjangoLedgerBaseTest):
     def reverse_entity(self, name: str, **extra) -> str:
         return reverse(f'django_ledger:{name}', kwargs=self.entity_kwargs(**extra))
 
-    def foreign_entity_kwargs(self, **extra) -> Dict[str, Any]:
+    def foreign_entity_kwargs(self, **extra) -> dict[str, Any]:
         """URL kwargs that point at an entity the primary user cannot access."""
         kwargs = {'entity_slug': self.other_entity.slug}
         kwargs.update(extra)
@@ -163,7 +160,7 @@ class DjangoLedgerViewTestCase(DjangoLedgerBaseTest):
     def assert_post_ok(
         self,
         url: str,
-        data: Optional[dict] = None,
+        data: dict | None = None,
         expected_statuses=(302, 200),
     ):
         """

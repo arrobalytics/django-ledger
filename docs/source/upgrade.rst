@@ -1,6 +1,46 @@
 Upgrade Notes
 =============
 
+Upgrading to v0.9.4
+-------------------
+
+What Changed
+^^^^^^^^^^^^
+
+- **Navbar logout.** The navbar logout control is a form that POSTs to the ``django_ledger:logout`` URL with a CSRF
+  token. A GET to that URL is still refused and does not end the session. If you override
+  ``django_ledger/includes/nav.html``, keep your logout control a POST form that includes ``{% csrf_token %}``.
+- **Currency symbol markup.** On the bill and invoice update pages, each Bill/Invoice State and Ledger State amount is
+  wrapped in a ``<span class="djl-state-amount">``. The text, the amounts and the symbol spacing set by
+  ``DJANGO_LEDGER_CURRENCY_SYMBOL`` and ``DJANGO_LEDGER_SPACED_CURRENCY_SYMBOL`` are the same as before.
+- **No migrations and no setting changes.** Nothing in this release changes stored data or the settings you use.
+
+Notice: OFX Import Leaves the Free Tier in v0.9.4.1
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+The next point release, **v0.9.4.1**, removes OFX file import from the free Django Ledger package. OFX import is
+planned to return as part of a separate commercial module.
+
+What stays the same in v0.9.4.1:
+
+- The ``django_ledger:data-import-ofx`` URL keeps its name and path, so links and ``reverse()`` calls keep working.
+  It serves a page explaining that OFX import is not part of the free package, with a link set by the new
+  ``DJANGO_LEDGER_COMMERCIAL_UPGRADE_URL`` setting (default ``https://djangoledger.com``).
+- Import jobs and staged transactions you already have keep working, and their models stay in the free package, so
+  you can still build your own import on top of them.
+
+What goes away in v0.9.4.1:
+
+- The OFX upload form and the code that reads OFX files, and the ``ofxtools`` dependency.
+- POSTs to the old upload path are refused (HTTP 405), and template overrides of
+  ``django_ledger/data_import/import_job_create.html`` are no longer used.
+
+If you rely on uploading OFX files, pin Django Ledger below v0.9.4.1 until you have a replacement:
+
+.. code-block:: text
+
+    django-ledger>=0.9.4,<0.9.4.1
+
 Upgrading to v0.9.3.1
 ---------------------
 

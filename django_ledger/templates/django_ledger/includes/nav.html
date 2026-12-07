@@ -38,15 +38,12 @@
                 </div>
 
                 <div class="navbar-item">
-                    <form action="{% url 'django_ledger:logout' %}" method="POST">
-                        {% csrf_token %}
-                        <button
+                    <form class="djl-logout-form" method="post" action="{% url 'django_ledger:logout' %}">{% csrf_token %}
+                        <button type="submit" class="button is-small is-dark is-outlined"
                                 id="djl-el=logout-button-nav"
-                                class="button is-small is-danger is-outlined"
-                                type="submit">
+                                aria-label="{% trans 'Logout' %}">
                             {% trans 'Logout' %}
-                        </button>
-                    </form>
+                    </button></form>
                 </div>
                 <div class="navbar-item">{% feedback_button %}</div>
                 <div class="navbar-item">v{% current_version %}</div>

@@ -63,13 +63,11 @@ class InvoiceModelValidationError(ValidationError):
 
 
 class InvoiceModelQuerySet(QuerySet):
-    """
-   A custom defined QuerySet for the InvoiceModel.
-   This implements multiple methods or queries that we need to run to get a status of Invoices raised by the entity.
-   For example, We might want to have list of invoices which are paid, unpaid, due , overDue, approved or in draft stage.
-   All these separate functions will assist in making such queries and building customized reports.
-   """
-
+    """A QuerySet of InvoiceModel records with one filter method per invoice status.
+    draft(), in_review(), approved(), paid(), void() and canceled() each narrow the rows by invoice_status;
+    active() keeps approved and paid invoices, unpaid() keeps approved ones, overdue() keeps any invoice whose
+    due date is before today, and for_user() keeps invoices of entities the user administers or manages.
+    Every method returns an InvoiceModelQuerySet, so the filters can be chained."""
     def draft(self):
         """
         Default status of any invoice that is created.
@@ -188,11 +186,9 @@ class InvoiceModelQuerySet(QuerySet):
 
 
 class InvoiceModelManager(Manager):
-    """
-    A custom defined InvoiceModel Manager that will act as an interface to handling the DB queries to the InvoiceModel.
-    The default "get_queryset" has been overridden to refer the custom defined "InvoiceModelQuerySet"
-    """
-
+    """The default manager of InvoiceModel. Its querysets are InvoiceModelQuerySet instances that join the
+    ledger and the ledger's entity, and for_entity() scopes them to one EntityModel given as a model instance,
+    a UUID or a slug."""
     def get_queryset(self) -> InvoiceModelQuerySet:
         qs = InvoiceModelQuerySet(self.model, using=self._db)
         return qs.select_related(
@@ -248,15 +244,13 @@ class InvoiceModelAbstract(
     MarkdownNotesMixIn,
     CreateUpdateMixIn
 ):
-    """
-    This is the main abstract class which the InvoiceModel database will inherit from.
-    The InvoiceModel inherits functionality from the following MixIns:
+    """Abstract base that the InvoiceModel table inherits from. It combines these MixIns:
     
-        1. :func:`LedgerWrapperMixIn <django_ledger.models.mixins.LedgerWrapperMixIn>`
-        2. :func:`PaymentTermsMixIn <django_ledger.models.mixins.PaymentTermsMixIn>`
-        3. :func:`MarkdownNotesMixIn <django_ledger.models.mixins.MarkdownNotesMixIn>`
-        4. :func:`CreateUpdateMixIn <django_ledger.models.mixins.CreateUpdateMixIn>`
-
+        1. :func:`AccrualMixIn <django_ledger.models.mixins.AccrualMixIn>`
+        2. :func:`ItemizeMixIn <django_ledger.models.mixins.ItemizeMixIn>`
+        3. :func:`PaymentTermsMixIn <django_ledger.models.mixins.PaymentTermsMixIn>`
+        4. :func:`MarkdownNotesMixIn <django_ledger.models.mixins.MarkdownNotesMixIn>`
+        5. :func:`CreateUpdateMixIn <django_ledger.models.mixins.CreateUpdateMixIn>`
 
     Attributes
     ----------
@@ -297,9 +291,8 @@ class InvoiceModelAbstract(
         Will be null unless InvoiceModel is void. Defaults to :func:`localdate <django.utils.timezone.localdate>`.
     date_canceled: date
         The canceled date represents the date when the InvoiceModel was canceled, if applicable.
-        Will be null unless InvoiceModel is canceled. Defaults to :func:`localdate <django.utils.timezone.localdate>`.
-    """
-
+        Will be null unless InvoiceModel is canceled.
+        Defaults to :func:`localdate <django.utils.timezone.localdate>`."""
     IS_DEBIT_BALANCE = True
     REL_NAME_PREFIX = 'invoice'
 
@@ -484,7 +477,6 @@ class InvoiceModelAbstract(
                 self.generate_invoice_number(commit=commit)
                 ledger_model.ledger_xid = f'invoice-{self.invoice_number.lower()}-{str(ledger_model.entity_id)[-5:]}'
                 ledger_model.save(update_fields=['ledger_xid'])
-
             self.clean()
 
             if commit:
