@@ -14,6 +14,8 @@ Bank Account views grouped by CRUD + Actions.
 """
 from typing import Optional
 
+from django.core.exceptions import ValidationError
+from django.db import IntegrityError
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import ListView, CreateView, UpdateView
@@ -67,6 +69,7 @@ class BankAccountModelCreateView(BankAccountModelModelBaseView, CreateView):
 
     def get_form(self, form_class=None):
         return BankAccountCreateForm(
+            entity_model=self.get_authorized_entity_instance(),
             entity_slug=self.kwargs['entity_slug'],
             user_model=self.request.user,
             **self.get_form_kwargs()
@@ -81,10 +84,17 @@ class BankAccountModelCreateView(BankAccountModelModelBaseView, CreateView):
     def form_valid(self, form):
         bank_account_model: BankAccountModel = form.save(commit=False)
         bank_account_model.configure(
-            entity_slug=self.kwargs['entity_slug'],
+            entity_slug=self.get_authorized_entity_instance(),
             user_model=self.request.user,
             commit=False)
-        return super(BankAccountModelCreateView, self).form_valid(form)
+        try:
+            return super().form_valid(form)
+        except ValidationError as error:
+            for field, errors in getattr(error, 'error_dict', {None: error}).items():
+                form.add_error(field if field in form.fields else None, errors)
+        except IntegrityError:
+            form.add_error(None, _('The bank account could not be saved. Check the account number and CoA code.'))
+        return self.form_invalid(form)
 
 
 # -----------------
