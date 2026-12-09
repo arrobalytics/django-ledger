@@ -374,7 +374,7 @@ def default_entity(context):
     try:
         entity_uuid = session_entity_data['entity_uuid']
         default_entity_form = EntityFilterForm(user_model=user, form_id=identity, current_entity_uuid=entity_uuid)
-    except TypeError or KeyError:
+    except (TypeError, KeyError):
         default_entity_form = EntityFilterForm(
             user_model=user,
             form_id=identity,
