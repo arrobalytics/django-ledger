@@ -21,7 +21,7 @@ Created and developed by [Miguel Sanda](https://www.miguelsanda.com).
 - **Financial Ratios & Analytics**: Built-in calculation of key financial metrics.
 - **Multi-Tenancy Support**: Robust entity and organizational isolation.
 - **Ledgers, Journal Entries & Transactions**: Comprehensive general ledger management.
-- **Banking & Imports**: OFX & QFX file import capabilities.
+- **Banking & Imports**: Import jobs that stage bank transactions for review before they post to the ledger. OFX file import is a commercial feature from v0.9.4.1.
 - **Closing Entries & Inventory**: Fiscal year-end closing and inventory management with Units of Measure.
 - **Django Admin Integration**: Seamless management and built-in Entity Management UI.
 
@@ -123,6 +123,22 @@ DJANGO_LEDGER_NOTE_RENDERER = 'myproject.markdown_notes.render_note'
 See [Notes Rendering](https://django-ledger.readthedocs.io/en/latest/notes_renderer.html) for two ready-to-use examples,
 and [Upgrade Notes](https://django-ledger.readthedocs.io/en/latest/upgrade.html) if you are upgrading from v0.9.3 or
 earlier.
+
+### 8. OFX Import Is a Commercial Feature (v0.9.4.1+)
+
+Starting with v0.9.4.1, the free package no longer reads OFX files and no longer depends on `ofxtools`. The
+`django_ledger:data-import-ofx` URL keeps its name and path and shows a page explaining that OFX import is a commercial
+feature, with a link to [djangoledger.com](https://djangoledger.com). Import jobs you already have keep working.
+
+To send that link somewhere else, set:
+
+```python
+# settings.py
+DJANGO_LEDGER_COMMERCIAL_UPGRADE_URL = 'https://example.com/upgrade'
+```
+
+If you still need to upload OFX files, pin `django-ledger<0.9.4.1`. See
+[Upgrade Notes](https://django-ledger.readthedocs.io/en/latest/upgrade.html) for details.
 
 ---
 

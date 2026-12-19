@@ -1,5 +1,4 @@
 from itertools import groupby
-from typing import Optional
 from uuid import UUID
 
 from django import forms
@@ -27,42 +26,6 @@ from django_ledger.models import (
 from django_ledger.settings import DJANGO_LEDGER_FORM_INPUT_CLASSES
 
 
-class ImportJobModelCreateForm(ModelForm):
-    def __init__(self, entity_model: EntityModel, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.ENTITY_MODEL: EntityModel = entity_model
-        self.fields['bank_account_model'].queryset = self.ENTITY_MODEL.bankaccountmodel_set.all().active()
-
-    ofx_file = forms.FileField(
-        label='Select File...',
-        required=True,
-        widget=forms.FileInput(attrs={'class': 'file-input', 'accept': '.ofx,.qfx'}),
-    )
-
-    class Meta:
-        model = ImportJobModel
-        fields = [
-            'bank_account_model',
-            'description',
-        ]
-        widgets = {
-            'description': TextInput(
-                attrs={
-                    'class': DJANGO_LEDGER_FORM_INPUT_CLASSES + ' is-large',
-                    'placeholder': _('Name this import...'),
-                }
-            ),
-            'bank_account_model': Select(
-                attrs={
-                    'class': DJANGO_LEDGER_FORM_INPUT_CLASSES,
-                }
-            ),
-        }
-        help_texts = {
-            'bank_account_model': _('Select the bank account to import transactions from.'),
-        }
-
-
 class ImportJobModelUpdateForm(ModelForm):
     class Meta:
         model = ImportJobModel
@@ -76,7 +39,7 @@ class BaseStagedTransactionModelFormSet(BaseModelFormSet):
             *args,
             entity_model: EntityModel,
             import_job_model: ImportJobModel,
-            staged_tx_pk: Optional[UUID | StagedTransactionModel] = None,
+            staged_tx_pk: UUID | StagedTransactionModel | None = None,
             **kwargs,
     ):
         super().__init__(*args, **kwargs)
@@ -87,7 +50,7 @@ class BaseStagedTransactionModelFormSet(BaseModelFormSet):
 
         self.ENTITY_MODEL = entity_model
         self.IMPORT_JOB_MODEL: ImportJobModel = import_job_model
-        self.STAGED_TX_MODEL: Optional[UUID | StagedTransactionModel] = staged_tx_pk
+        self.STAGED_TX_MODEL: UUID | StagedTransactionModel | None = staged_tx_pk
 
         staged_txs_qs = self.IMPORT_JOB_MODEL.stagedtransactionmodel_set.select_related(
             'import_job',
@@ -153,7 +116,7 @@ class BaseStagedTransactionModelFormSet(BaseModelFormSet):
         form_children = [(f.instance.parent_id, f.instance.uuid) for f in self.forms if f.instance.parent_id]
         form_children.sort(key=lambda f: f[0])
 
-        self.FORM_CHILDREN = {g: list(j[1] for j in p) for g, p in groupby(form_children, key=lambda i: i[0])}
+        self.FORM_CHILDREN = {g: [j[1] for j in p] for g, p in groupby(form_children, key=lambda i: i[0])}
 
     def get_form_kwargs(self, index):
         return {

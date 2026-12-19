@@ -601,9 +601,6 @@ notebook-shim==0.2.4 \
     # via
     #   jupyterlab
     #   notebook
-ofxtools==0.9.5 \
-    --hash=sha256:682a516bfa5ccad0f9551c17cc2cf155422f9f5f85a341cfb4911b324de46045
-    # via django-ledger
 overrides==7.7.0 ; python_full_version < '3.12' \
     --hash=sha256:55158fa3d93b98cc75299b1e67078ad9003ca27945c76162c1c0766d6f91820a \
     --hash=sha256:c7ed9d062f78b8e4c1a7b70bd8796b35ead4d9f510227ef9c5dc7626c60d7e49

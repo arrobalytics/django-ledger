@@ -3,8 +3,8 @@ Django Ledger created by Miguel Sanda <msanda@arrobalytics.com>.
 Copyright© EDMA Group Inc licensed under the GPLv3 Agreement.
 
 A Bank Account refers to the financial institution which holds financial assets for the EntityModel.
-A bank account usually holds cash, which is a Current Asset. Transactions may be imported using the open financial
-format specification OFX into a staging area for final disposition into the EntityModel ledger.
+A bank account usually holds cash, which is a Current Asset. Bank transactions can be staged on an ImportJobModel
+tied to the bank account and reviewed there before they are posted to the EntityModel ledger.
 """
 
 import warnings

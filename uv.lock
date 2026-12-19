@@ -679,14 +679,13 @@ wheels = [
 
 [[package]]
 name = "django-ledger"
-version = "0.9.4"
+version = "0.9.4.1"
 source = { virtual = "." }
 dependencies = [
     { name = "django", version = "5.2.20", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "django", version = "6.1.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "django-treebeard" },
     { name = "fpdf2" },
-    { name = "ofxtools" },
     { name = "pillow" },
 ]
 
@@ -737,7 +736,6 @@ requires-dist = [
     { name = "faker", marker = "extra == 'demo'", specifier = ">=37.6.0" },
     { name = "faker", marker = "extra == 'test'", specifier = ">=37.6.0" },
     { name = "fpdf2", specifier = ">=2.8.4" },
-    { name = "ofxtools", specifier = ">=0.9.5" },
     { name = "pillow", specifier = ">=11.3.0" },
 ]
 provides-extras = ["demo", "test"]
@@ -1606,15 +1604,6 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/54/d2/92fa3243712b9a3e8bafaf60aac366da1cada3639ca767ff4b5b3654ec28/notebook_shim-0.2.4.tar.gz", hash = "sha256:b4b2cfa1b65d98307ca24361f5b30fe785b53c3fd07b7a47e89acb5e6ac638cb", size = 13167, upload-time = "2024-02-14T23:35:18.353Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/f9/33/bd5b9137445ea4b680023eb0469b2bb969d61303dedb2aac6560ff3d14a1/notebook_shim-0.2.4-py3-none-any.whl", hash = "sha256:411a5be4e9dc882a074ccbcae671eda64cceb068767e9a3419096986560e1cef", size = 13307, upload-time = "2024-02-14T23:35:16.286Z" },
-]
-
-[[package]]
-name = "ofxtools"
-version = "1.1.2"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/82/5a/ad13868b900dfd8804e6be1a8ed106dda8fade389a5d2cbcd0b27c34bb7a/ofxtools-1.1.2.tar.gz", hash = "sha256:53a172296866bb6b5f7c8cfc41b2f7b3a49f1c18e321c61e920d5c1828377f9d", size = 197595, upload-time = "2026-11-22T16:54:36.317Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/3f/52/fe0a773d377b1e05bb7be037ae74d065ddfc6deb351aba340da930e830ee/ofxtools-1.1.2-py3-none-any.whl", hash = "sha256:3a26ee11af98ef9631333d681b4d8b76579f34ad1e60315e495e4593ef82b5cc", size = 238283, upload-time = "2026-11-22T16:54:34.56Z" },
 ]
 
 [[package]]
