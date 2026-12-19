@@ -7,8 +7,8 @@ Contributions to this module:
 
 Bank data-import views grouped by CRUD + staging actions.
 
-  * CREATE   — ImportJobModelCreateView
   * RETRIEVE — ImportJobModelListView, ImportJobModelDetailView
+  * NOTICE   — OFXImportCommercialView (OFX import is a commercial feature)
   * UPDATE   — ImportJobModelUpdateView / staged transaction formsets
   * DELETE   — ImportJobModelDeleteView
   * ACTIONS  — undo / commit staged transactions
@@ -16,24 +16,22 @@ Bank data-import views grouped by CRUD + staging actions.
 Import jobs are always filtered with for_entity(AUTHORIZED_ENTITY_MODEL).
 """
 
-from datetime import datetime, time
-from typing import Optional
+from typing import Any
 
+from django.conf import settings
 from django.contrib import messages
 from django.db import transaction
 from django.http import HttpResponseRedirect
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
-from django.utils.timezone import make_aware
 from django.utils.translation import gettext_lazy as _
 from django.views import View
-from django.views.generic import DeleteView, DetailView, FormView, ListView, UpdateView
+from django.views.generic import DeleteView, DetailView, ListView, TemplateView, UpdateView
+
 from django_ledger.forms.data_import import (
-    ImportJobModelCreateForm,
     ImportJobModelUpdateForm,
     StagedTransactionModelFormSet,
 )
-from django_ledger.io.ofx import OFXFileManager
 from django_ledger.models import (
     StagedTransactionModelValidationError,
 )
@@ -42,6 +40,7 @@ from django_ledger.models.data_import import (
     ImportJobModelQuerySet,
     StagedTransactionModel,
 )
+from django_ledger.settings import DEFAULT_COMMERCIAL_UPGRADE_URL
 from django_ledger.views.mixins import DjangoLedgerSecurityMixIn
 
 
@@ -51,7 +50,7 @@ from django_ledger.views.mixins import DjangoLedgerSecurityMixIn
 class ImportJobModelModelBaseView(DjangoLedgerSecurityMixIn):
     """Entity-scoped import-job queryset shared by all import-job CRUD/action views."""
 
-    queryset: Optional[ImportJobModelQuerySet] = None
+    queryset: ImportJobModelQuerySet | None = None
 
     def get_queryset(self) -> ImportJobModelQuerySet:
         if self.queryset is None:
@@ -72,46 +71,48 @@ class ImportJobModelModelBaseView(DjangoLedgerSecurityMixIn):
 
 
 # -----------------
-# CREATE
+# OFX IMPORT (commercial notice)
 # -----------------
-class ImportJobModelCreateView(ImportJobModelModelBaseView, FormView):
-    template_name = 'django_ledger/data_import/import_job_create.html'
-    PAGE_TITLE = _('Create Import Job')
-    extra_context = {'page_title': PAGE_TITLE, 'header_title': PAGE_TITLE}
-    form_class = ImportJobModelCreateForm
+class OFXImportCommercialView(ImportJobModelModelBaseView, TemplateView):
+    """
+    Tells the user that OFX file import is a commercial feature and links to where they can get it.
 
-    def get_form(self, form_class=None, **kwargs):
-        return self.form_class(entity_model=self.get_authorized_entity_instance(), **self.get_form_kwargs())
+    The data-import-ofx URL points here, so existing links and reverse() calls keep working now that the free package
+    no longer reads OFX files. Access works like the other data-import pages: the user must be logged in and
+    authorized for the entity. The page only answers GET, so a POST from an old upload form gets 405.
+    """
 
-    def get_success_url(self):
+    template_name = 'django_ledger/data_import/ofx_import_commercial.html'
+    PAGE_TITLE = _('OFX Import')
+    UPGRADE_URL_SETTING_NAME = 'DJANGO_LEDGER_COMMERCIAL_UPGRADE_URL'
+    http_method_names = ('get',)
+
+    def get_commercial_upgrade_url(self) -> str:
+        """
+        Returns the upgrade link. It is read from the Django settings on every request, so a site can point it
+        elsewhere, and it falls back to the Django Ledger website.
+        """
+        return getattr(settings, self.UPGRADE_URL_SETTING_NAME, DEFAULT_COMMERCIAL_UPGRADE_URL)
+
+    def get_import_job_list_url(self) -> str:
+        """
+        Returns the entity's import-job list, where the page's back link goes.
+        """
         return reverse(
             'django_ledger:import-job-list',
             kwargs={'entity_slug': self.AUTHORIZED_ENTITY_MODEL.slug},
         )
 
-    def form_valid(self, form):
-        ofx_manager = OFXFileManager(ofx_file_or_path=form.files['ofx_file'])
-        import_job: ImportJobModel = form.save(commit=False)
-        import_job.configure(commit=False)
-        import_job.save()
-
-        txs_to_stage = ofx_manager.get_account_txs()
-        staged_txs_model_list = [
-            StagedTransactionModel(
-                date_posted=make_aware(value=datetime.combine(date=tx.dtposted.date(), time=time.min)),
-                fit_id=tx.fitid,
-                amount=tx.trnamt,
-                import_job=import_job,
-                name=tx.name,
-                memo=tx.memo,
-            )
-            for tx in txs_to_stage
-        ]
-        for tx in staged_txs_model_list:
-            tx.clean()
-
-        StagedTransactionModel.objects.bulk_create(staged_txs_model_list)
-        return super().form_valid(form=form)
+    def get_context_data(self, **kwargs) -> dict[str, Any]:
+        """
+        Adds the page title, the upgrade link and the back link to the template context.
+        """
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = self.PAGE_TITLE
+        context['header_title'] = self.PAGE_TITLE
+        context['commercial_upgrade_url'] = self.get_commercial_upgrade_url()
+        context['import_job_list_url'] = self.get_import_job_list_url()
+        return context
 
 
 # -----------------
@@ -307,7 +308,7 @@ class StagedTransactionUpdateView(ImportJobModelModelBaseView, DetailView):
             )
         return self.queryset
 
-    def get_context_data(self, txs_formset: Optional[StagedTransactionModelFormSet] = None, **kwargs):
+    def get_context_data(self, txs_formset: StagedTransactionModelFormSet | None = None, **kwargs):
         context = super().get_context_data(**kwargs)
 
         staged_tx_model: StagedTransactionModel = self.object

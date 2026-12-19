@@ -6,8 +6,8 @@ Reviewing a job means mapping each staged transaction to an account, importing i
 entry, and undoing or unmatching it when needed. These tests pin how that works today, through the models and the
 review views, without uploading any OFX file.
 
-0.9.5.3 removes the OFX upload path, but the import-job and staged-transaction models and the review screens stay.
-These tests have to keep passing across that change.
+0.9.4.1 removed the OFX upload path, but the import-job and staged-transaction models and the review screens stay.
+These tests keep passing across that change.
 
 The fixtures use fixed dates and amounts and no random data, so every run builds the same records.
 """
@@ -118,7 +118,7 @@ class ImportReviewFixtureMixIn:
         receipt_type: str | None = None,
     ) -> StagedTransactionModel:
         """
-        Stages one statement line on the import job, the same way the OFX upload does, and returns it reloaded.
+        Stages one statement line on the import job, the way an import would, and returns it reloaded.
         """
         staged_tx = StagedTransactionModel(
             import_job=self.import_job_model,

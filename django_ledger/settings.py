@@ -141,3 +141,9 @@ DJANGO_LEDGER_ACTION_VIEW_ALLOW_GET = getattr(
 # None or an empty string selects django_ledger.notes.render_note_plain_text.
 DJANGO_LEDGER_NOTE_RENDERER = getattr(settings, 'DJANGO_LEDGER_NOTE_RENDERER', None)
 DEFAULT_NOTE_RENDERER = 'django_ledger.notes.render_note_plain_text'
+
+# Where the OFX import page and other upgrade pointers send users who want the commercial features.
+DEFAULT_COMMERCIAL_UPGRADE_URL = 'https://www.djangoledger.com'
+DJANGO_LEDGER_COMMERCIAL_UPGRADE_URL = getattr(
+    settings, 'DJANGO_LEDGER_COMMERCIAL_UPGRADE_URL', DEFAULT_COMMERCIAL_UPGRADE_URL
+)

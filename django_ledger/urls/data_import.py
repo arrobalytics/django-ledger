@@ -17,7 +17,7 @@ urlpatterns = [
         views.ImportJobModelDeleteView.as_view(),
         name='import-job-delete',
     ),
-    path('<slug:entity_slug>/import-ofx/', views.ImportJobModelCreateView.as_view(), name='data-import-ofx'),
+    path('<slug:entity_slug>/import-ofx/', views.OFXImportCommercialView.as_view(), name='data-import-ofx'),
     path(
         '<slug:entity_slug>/jobs/<uuid:job_pk>/reset/',
         views.ImportJobModelResetView.as_view(),

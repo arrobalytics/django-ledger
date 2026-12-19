@@ -1,0 +1,23 @@
+{# OFXImportCommercialView: served at data-import-ofx. Explains that OFX import is a commercial feature. #}
+{% extends 'django_ledger/layouts/content_layout_1.html' %}
+{% load i18n %}
+
+{% block view_content %}
+    <div class="columns is-centered">
+        <div class="column is-8-tablet">
+            <div class="box" id="djl-ofx-import-commercial">
+                <h2 class="title is-4">{% trans 'OFX Import' %}</h2>
+                <p class="mb-3">{% trans 'OFX import is now a commercial feature.' %}</p>
+                <p class="mb-5">
+                    {% trans 'Import jobs you already have are not affected. You can keep reviewing and importing their transactions from the import job list.' %}
+                </p>
+                <div class="buttons">
+                    <a class="button is-primary" id="djl-ofx-import-upgrade-link"
+                       href="{{ commercial_upgrade_url }}" rel="noopener" target="_blank">
+                        {% trans 'Learn more' %}</a>
+                    <a class="button is-dark" href="{{ import_job_list_url }}">{% trans 'Back to import jobs' %}</a>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

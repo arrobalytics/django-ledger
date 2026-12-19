@@ -1,6 +1,50 @@
 Upgrade Notes
 =============
 
+Upgrading to v0.9.4.1
+---------------------
+
+What Changed
+^^^^^^^^^^^^
+
+- **OFX import is a commercial feature.** The free package no longer reads OFX files. As announced in v0.9.4, the OFX
+  upload view (``ImportJobModelCreateView``), its form (``ImportJobModelCreateForm``), its template
+  (``django_ledger/data_import/import_job_create.html``) and the ``django_ledger.io.ofx`` module are removed. OFX import
+  is planned to return as part of a separate commercial module.
+- **ofxtools is no longer a dependency.** It was removed from ``pyproject.toml``, ``uv.lock`` and the exported
+  requirement files. You can uninstall it unless your own code uses it.
+- **The data-import-ofx URL still works.** ``django_ledger:data-import-ofx`` keeps its name and path
+  (``<entity_slug>/import-ofx/`` under the data-import routes), so links and ``reverse()`` calls keep working. It now
+  shows a page explaining that OFX import is a commercial feature, with a link to the upgrade page and a link back to
+  the import job list. It needs the same login and entity access as the other data-import pages.
+- **POSTs to the old upload path get 405.** The page only answers GET.
+- **Template overrides of** ``import_job_create.html`` **are no longer used.** To change the new page, override
+  ``django_ledger/data_import/ofx_import_commercial.html``.
+- **Your data is not changed.** There is no migration. Import jobs and staged transactions you already have keep
+  working, and so do their review screens: match, split, import, undo and unmatch. ``ImportJobModel`` and
+  ``StagedTransactionModel`` stay in the free package, so you can build your own import on top of them.
+
+New Setting
+^^^^^^^^^^^
+
+``DJANGO_LEDGER_COMMERCIAL_UPGRADE_URL``
+    Where the OFX import page links to. Defaults to ``https://djangoledger.com``
+    (``django_ledger.settings.DEFAULT_COMMERCIAL_UPGRADE_URL``). The page reads it on each request.
+
+    .. code-block:: python
+
+        # settings.py
+        DJANGO_LEDGER_COMMERCIAL_UPGRADE_URL = 'https://example.com/upgrade'
+
+If You Still Need OFX Upload
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Pin Django Ledger below v0.9.4.1 until you have a replacement:
+
+.. code-block:: text
+
+    django-ledger>=0.9.4,<0.9.4.1
+
 Upgrading to v0.9.4
 -------------------
 

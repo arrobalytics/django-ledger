@@ -7,7 +7,7 @@
     <div class="box">
         <a class="button is-primary is-outlined"
            href="{% url 'django_ledger:data-import-ofx' entity_slug=view.kwargs.entity_slug %}">
-            {% trans 'Import OFX File' %}</a>
+            {% trans 'OFX Import' %} <span class="tag is-info is-light ml-2">{% trans 'Commercial' %}</span></a>
         <a class="button is-dark"
            href="{% url 'django_ledger:entity-dashboard' entity_slug=view.kwargs.entity_slug %}">
             {% trans 'Back' %}</a>
