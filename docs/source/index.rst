@@ -17,6 +17,7 @@ Created and developed by `Miguel Sanda <https://www.miguelsanda.com>`_.
 
    ./../../README.md
    ./quickstart
+   ./bank_accounts
    ./notes_renderer
    ./upgrade
    ./io
